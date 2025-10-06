@@ -1,0 +1,11 @@
+{
+  "apiKeys": {
+    "coingecko": "CG-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "dexscreener": "DS-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "solscan": "SS-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "gmgn": "GMGN-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "twitter": "TW-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  "lastUpdated": "2024-01-15T10:30:00.000Z",
+  "notes": "Este archivo contiene las API keys para el bot de trading. No compartas este archivo ni lo subas a repositorios públicos."
+}

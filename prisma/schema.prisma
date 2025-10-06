@@ -1,0 +1,139 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relaciones
+  configs   Config[]
+  wallets   Wallet[]
+  trades    Trade[]
+  alerts    Alert[]
+}
+
+model Config {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  mode      String   @default("simulation") // simulation, real
+  maxInvestment Float @default(100.0)
+  stopLoss  Float    @default(5.0) // porcentaje
+  maxExposure Float  @default(50.0) // porcentaje
+  takeProfit Float  @default(15.0) // porcentaje
+  slippageTolerance Float @default(3.0) // porcentaje
+  gasPrice  String   @default("auto") // auto, low, medium, high
+  priorityFee Float  @default(0.001)
+  chains    String   @default("solana,ethereum") // JSON array
+  checkInterval Int @default(5) // segundos
+  enableSnipers Boolean @default(true)
+  enableAutoBuy Boolean @default(false)
+  alertsEnabled Boolean @default(true)
+  webhookUrl String?
+  telegramBotToken String?
+  telegramChatId String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  apiKeys ApiKeys?
+}
+
+model ApiKeys {
+  id        String   @id @default(cuid())
+  configId  String   @unique
+  coingecko String?
+  dexscreener String?
+  solscan   String?
+  gmgn      String?
+  twitter   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  config Config @relation(fields: [configId], references: [id], onDelete: Cascade)
+}
+
+model Wallet {
+  id        String   @id @default(cuid())
+  userId    String
+  address   String   @unique
+  name      String
+  chain     String   // solana, ethereum, etc.
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  trades Trade[]
+}
+
+model Token {
+  id        String   @id @default(cuid())
+  address   String   @unique
+  symbol    String
+  name      String
+  chain     String
+  decimals  Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  trades Trade[]
+}
+
+model Trade {
+  id        String   @id @default(cuid())
+  userId    String
+  walletId  String
+  tokenId   String
+  type      String   // buy, sell
+  amount    Float
+  price     Float
+  status    String   // pending, completed, failed
+  isReal    Boolean  @default(false) // false = simulation
+  profit    Float?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  wallet Wallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  token Token @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+}
+
+model Sniper {
+  id        String   @id @default(cuid())
+  address   String   @unique
+  name      String?
+  chain     String
+  roi48h    Float    @default(0.0)
+  successRate Float  @default(0.0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Alert {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String   // price, volume, liquidity, social
+  tokenSymbol String?
+  message   String
+  severity  String   // info, warning, danger
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
